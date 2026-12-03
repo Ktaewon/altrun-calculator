@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Noto_Sans_KR } from "next/font/google";
 import Link from "next/link";
+import Script from "next/script";
 import { siteDescription, siteKeywords, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
@@ -83,6 +84,12 @@ export default function RootLayout({
                         <Link href="/guide">구매 방식 가이드</Link>
                     </div>
                 </footer>
+                <Script
+                    src="https://static.cloudflareinsights.com/beacon.min.js"
+                    strategy="afterInteractive"
+                    defer
+                    data-cf-beacon='{"token":"3e17856be4a54538b35f196ab33a3f0b"}'
+                />
             </body>
         </html>
     );

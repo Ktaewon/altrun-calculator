@@ -19,7 +19,7 @@ export default function PrivacyPage() {
             <div className="privacy-wrapper">
                 <div className="privacy-card">
                     <h1 className="privacy-heading">개인정보처리방침</h1>
-                    <p className="privacy-meta">최종 수정일: 2026년 3월 16일</p>
+                    <p className="privacy-meta">최종 수정일: 2026년 12월 3일</p>
 
                     <p className="privacy-text">
                         &apos;휴대폰 비용 계산기&apos;(이하 &apos;사이트&apos;)는 이용자의 개인정보를 중요시하며, &quot;정보통신망 이용촉진 및 정보보호&quot;에 관한 법률을 준수하고 있습니다.
@@ -49,6 +49,11 @@ export default function PrivacyPage() {
                     <h2 className="privacy-section-title">3. 쿠키(Cookie)의 운용 및 거부</h2>
                     <p className="privacy-text">
                         본 사이트는 이용자에게 맞춤형 서비스를 제공하기 위해 이용정보를 저장하고 수시로 불러오는 &apos;쿠키(Cookie)&apos;를 사용합니다.
+                    </p>
+
+                    <h3 className="privacy-subsection-title">Cloudflare Web Analytics</h3>
+                    <p className="privacy-text">
+                        본 사이트는 방문 통계 파악을 위해 Cloudflare Web Analytics를 사용합니다. Cloudflare Web Analytics는 쿠키를 사용하지 않으며, 개인을 식별하지 않는 집계 형태의 방문 정보만 수집합니다.
                     </p>
 
                     <h3 className="privacy-subsection-title">카카오 애드핏 광고</h3>
