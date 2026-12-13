@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Noto_Sans_KR } from "next/font/google";
+import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import Link from "next/link";
 import Script from "next/script";
 import { siteDescription, siteKeywords, siteName, siteTitle, siteUrl } from "@/lib/site";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
-
-const notoSansKr = Noto_Sans_KR({ subsets: ["latin"] });
-const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
+import { QuoteProvider } from "@/components/QuoteProvider";
 
 export const metadata: Metadata = {
     metadataBase: new URL(siteUrl),
@@ -54,14 +52,13 @@ export default function RootLayout({
         (() => {
             try {
                 const stored = localStorage.getItem('theme-preference');
-                const theme = stored === 'light' || stored === 'dark'
-                    ? stored
-                    : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                const theme = stored === 'dark' || (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+                    ? 'dark' : 'light';
                 document.documentElement.dataset.theme = theme;
                 document.documentElement.style.colorScheme = theme;
             } catch (error) {
-                document.documentElement.dataset.theme = 'dark';
-                document.documentElement.style.colorScheme = 'dark';
+                document.documentElement.dataset.theme = 'light';
+                document.documentElement.style.colorScheme = 'light';
             }
         })();
     `;
@@ -71,17 +68,17 @@ export default function RootLayout({
             <head>
                 <script dangerouslySetInnerHTML={{ __html: themeScript }} />
             </head>
-            <body className={`${notoSansKr.className} ${jetbrainsMono.variable}`}>
-                <div className="background-pattern" />
+            <body>
+                <a className="skip-link" href="#content">본문 바로가기</a>
                 <Navbar />
-                <main className="pt-20">
-                    {children}
-                </main>
+                <QuoteProvider>
+                    <main id="content">{children}</main>
+                </QuoteProvider>
                 <footer className="site-footer">
-                    <p>&copy; 2026 {siteName}. All rights reserved.</p>
+                    <p>&copy; 2026 {siteName}</p>
                     <div className="site-footer-links">
                         <Link href="/privacy">개인정보처리방침</Link>
-                        <Link href="/guide">구매 방식 가이드</Link>
+                        <Link href="/guide">구매 가이드</Link>
                     </div>
                 </footer>
                 <Script

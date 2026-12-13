@@ -64,7 +64,7 @@ export interface PhoneCalculationOutput {
     };
 }
 
-export const methodNames = ['공시지원금', '선택약정', '선택약정+추가지원금', '선택약정+알뜰런', '자급제+알뜰폰'];
+export const methodNames = ['공시지원금', '선택약정', '선택약정 + 추가지원금', '선택약정 + 알뜰런', '자급제 + 알뜰폰'];
 
 export const defaultPhoneCalculationInputs: PhoneCalculationInputs = {
     devicePrice: 1500000,
@@ -100,11 +100,11 @@ export function formatNumber(num: number): string {
 }
 
 export function getMethodDescription(index: number, inputs: PhoneCalculationInputs): string {
-    if (index === 0) return `공시지원금을 적용한 뒤 ${inputs.totalPeriod}개월 동안 사용하는 기준`;
-    if (index === 1) return `선택약정 ${inputs.selectDiscountRate}% 할인 기준으로 ${inputs.totalPeriod}개월 유지`;
-    if (index === 2) return '추가지원금을 포함한 선택약정 시나리오 비교';
-    if (index === 3) return `${inputs.mvnoMoveMonths}개월 후 알뜰폰으로 이동하는 알뜰런 시나리오`;
-    return '자급제 구매 후 알뜰폰 요금제를 바로 쓰는 기준';
+    if (index === 0) return `기기값에서 지원금을 빼고 첫 요금제를 ${inputs.publicMinMonths}개월 유지해요.`;
+    if (index === 1) return `${inputs.totalPeriod}개월 동안 통신 요금을 ${inputs.selectDiscountRate}% 할인받아요.`;
+    if (index === 2) return '선택약정에 추가지원금을 받고 첫 요금제를 6개월 유지해요.';
+    if (index === 3) return `선택약정으로 ${inputs.mvnoMoveMonths}개월 사용한 뒤 알뜰폰으로 옮겨요.`;
+    return `기기를 직접 구매하고 처음부터 월 ${formatNumber(inputs.mvnoPlanCost)}원짜리 알뜰폰 요금제를 사용해요.`;
 }
 
 export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalculationOutput {
