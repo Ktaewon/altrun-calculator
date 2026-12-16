@@ -31,7 +31,7 @@ export default function GuidePage() {
     };
 
     return (
-        <div className="container pb-12">
+        <div className="reading-shell">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}

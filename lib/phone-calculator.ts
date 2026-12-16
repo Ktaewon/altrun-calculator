@@ -33,6 +33,12 @@ export interface CalculationResult {
     total: number;
     monthly: number;
     penalty: number;
+    extraSubsidy?: number;
+    repayment?: {
+        days: number;
+        discount: number;
+        subsidy: number;
+    };
     usim: number;
     vas: number;
     vasMonths: number;
@@ -57,14 +63,22 @@ export interface PhoneCalculationOutput {
     savings: number;
     savingsPercent: number;
     bestIndex: number;
+    breakEven: {
+        stayTotal: number;
+        planSavings: number;
+        vasSavings: number;
+        netSavings: number;
+        monthlyLimit: number | null;
+        paybackMonths: number | null;
+    };
     timing: {
         costs: Array<{ month: number; total: number; monthly: number }>;
-        optimalMonth: number;
+        optimalMonth: number | null;
         minCost: number;
     };
 }
 
-export const methodNames = ['공시지원금', '선택약정', '선택약정+추가지원금', '선택약정+알뜰런', '자급제+알뜰폰'];
+export const methodNames = ['공시지원금', '선택약정', '선택약정 + 추가지원금', '선택약정 + 알뜰런', '자급제 + 알뜰폰'];
 
 export const defaultPhoneCalculationInputs: PhoneCalculationInputs = {
     devicePrice: 1500000,
@@ -96,15 +110,28 @@ export const defaultPhoneCalculationInputs: PhoneCalculationInputs = {
 };
 
 export function formatNumber(num: number): string {
-    return Math.round(num).toLocaleString('ko-KR');
+    return num === 0 ? '0' : Math.round(num).toLocaleString('ko-KR');
 }
 
 export function getMethodDescription(index: number, inputs: PhoneCalculationInputs): string {
-    if (index === 0) return `공시지원금을 적용한 뒤 ${inputs.totalPeriod}개월 동안 사용하는 기준`;
-    if (index === 1) return `선택약정 ${inputs.selectDiscountRate}% 할인 기준으로 ${inputs.totalPeriod}개월 유지`;
-    if (index === 2) return '추가지원금을 포함한 선택약정 시나리오 비교';
-    if (index === 3) return `${inputs.mvnoMoveMonths}개월 후 알뜰폰으로 이동하는 알뜰런 시나리오`;
-    return '자급제 구매 후 알뜰폰 요금제를 바로 쓰는 기준';
+    if (index === 0) return `기기값에서 지원금을 빼고 첫 요금제를 ${inputs.publicMinMonths}개월 유지해요.`;
+    if (index === 1) return `${inputs.totalPeriod}개월 동안 통신 요금을 ${inputs.selectDiscountRate}% 할인받아요.`;
+    if (index === 2) return `추가지원금을 기기값에서 빼고 첫 요금제를 ${inputs.selectMinMonths}개월 유지해요.`;
+    if (index === 3) return inputs.mvnoMoveMonths >= inputs.totalPeriod
+        ? '사용 기간 안에 이동하지 않아 통신사 유지 비용과 같아요.'
+        : `선택약정으로 ${inputs.mvnoMoveMonths}개월 사용한 뒤 알뜰폰으로 옮겨요. 입력한 추가지원금도 반영해요.`;
+    return `기기를 직접 구매하고 처음부터 월 ${formatNumber(inputs.mvnoPlanCost)}원짜리 알뜰폰 요금제를 사용해요.`;
+}
+
+// KT 24개월 약정 기준. 비교할 사용 기간과 약정 기간은 서로 독립적이다.
+// https://shop.kt.com/smart/supportAmtList.do
+const contractDays = 730;
+const fullRepaymentDays = 180;
+
+export function calculateKtRepayment(days: number, discounts: number, subsidy: number) {
+    const remaining = Math.max(0, contractDays - Math.max(days, fullRepaymentDays));
+    const prorate = (won: number) => Math.round(won * remaining / (contractDays - fullRepaymentDays));
+    return { days, discount: prorate(discounts), subsidy: prorate(subsidy) };
 }
 
 export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalculationOutput {
@@ -168,77 +195,63 @@ export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalcul
         };
     };
 
-    const calculateSelectContract = (extraSubsidy: number, minMonthsOverride?: number): CalculationResult => {
-        const minMonths = minMonthsOverride || selectMinMonths;
-        const deviceCost = Math.max(0, devicePrice - selectStoreSubsidy - extraSubsidy);
-        const discountDec = selectDiscountRate / 100;
-        const discountedHighPlan = selectPlanCost * (1 - discountDec) - selectHighCombineDiscount;
-        const highPlanTotal = discountedHighPlan * minMonths;
-        const remainingMonths = Math.max(0, safePeriod - minMonths);
-        const discountedLowPlan = selectLowPlanCost * (1 - discountDec) - selectLowCombineDiscount;
-        const lowPlanTotal = discountedLowPlan * remainingMonths;
-        const combineDiscountTotal = (selectHighCombineDiscount * minMonths) + (selectLowCombineDiscount * remainingMonths);
-        const planTotal = highPlanTotal + lowPlanTotal;
-        const vasTotal = selectVasCost * selectVasMonths;
-        const total = deviceCost + planTotal + vasTotal;
+    const highDiscount = Math.round(selectPlanCost * selectDiscountRate / 100);
+    const lowDiscount = Math.round(selectLowPlanCost * selectDiscountRate / 100);
+    const highMonthly = selectPlanCost - highDiscount - selectHighCombineDiscount;
+    const lowMonthly = selectLowPlanCost - lowDiscount - selectLowCombineDiscount;
+    const baseDevice = Math.max(0, devicePrice - selectStoreSubsidy);
+    const extra = Math.min(baseDevice, selectExtraSubsidy);
 
-        return {
-            device: deviceCost,
-            plan: planTotal,
-            highPlan: highPlanTotal,
-            lowPlan: lowPlanTotal,
-            highMonths: minMonths,
-            lowMonths: remainingMonths,
-            vas: vasTotal,
-            vasMonths: selectVasMonths,
-            combineDiscount: combineDiscountTotal,
-            penalty: 0,
-            usim: 0,
-            total,
-            monthly: total / safePeriod,
-        };
-    };
-
-    const calculateSelectMvno = (moveMonths: number): CalculationResult => {
-        const discountDec = selectDiscountRate / 100;
-        const deviceCost = Math.max(0, devicePrice - selectStoreSubsidy);
-        const discountedHighPlan = selectPlanCost * (1 - discountDec) - selectHighCombineDiscount;
-        const highPlanMonths = Math.min(selectMinMonths, moveMonths);
-        const highPlanTotal = discountedHighPlan * highPlanMonths;
-        const discountedLowPlan = selectLowPlanCost * (1 - discountDec) - selectLowCombineDiscount;
-        const lowPlanMonths = Math.max(0, moveMonths - selectMinMonths);
-        const lowPlanTotal = discountedLowPlan * lowPlanMonths;
-        const combineDiscountTotal = (selectHighCombineDiscount * highPlanMonths) + (selectLowCombineDiscount * lowPlanMonths);
-        const carrierTotal = highPlanTotal + lowPlanTotal;
-        const mvnoMonths = Math.max(0, safePeriod - moveMonths);
+    // Keeping the contract and switching share the same device and carrier terms.
+    const calculateSelect = (extraSubsidy: number, carrierMonths = safePeriod) => {
+        const device = baseDevice - extraSubsidy;
+        const highMonths = Math.min(selectMinMonths, carrierMonths);
+        const lowMonths = carrierMonths - highMonths;
+        const highPlan = highMonthly * highMonths;
+        const lowPlan = lowMonthly * lowMonths;
+        const carrier = highPlan + lowPlan;
+        const vasMonths = Math.min(selectVasMonths, carrierMonths);
+        const vas = selectVasCost * vasMonths;
+        const mvnoMonths = safePeriod - carrierMonths;
         const mvnoTotal = mvnoPlanCost * mvnoMonths;
-        const actualVasMonths = Math.min(selectVasMonths, moveMonths);
-        const vasTotal = selectVasCost * actualVasMonths;
-        const highPlanDiscount = selectPlanCost * discountDec * highPlanMonths;
-        const lowPlanDiscount = selectLowPlanCost * discountDec * lowPlanMonths;
-        const penalty = highPlanDiscount + lowPlanDiscount;
-        const total = deviceCost + carrierTotal + mvnoTotal + vasTotal + penalty + usimCost;
+        const discounts = highDiscount * highMonths + lowDiscount * lowMonths;
+        // Month-only quotes approximate the 6-month boundary as day 180 and a year as 365 days.
+        const days = carrierMonths <= 6 ? carrierMonths * 30 : Math.round(carrierMonths * 365 / 12);
+        const repayment = mvnoMonths > 0 ? calculateKtRepayment(days, discounts, extraSubsidy) : undefined;
+        const penalty = repayment ? repayment.discount + repayment.subsidy : 0;
+        const usim = mvnoMonths > 0 ? usimCost : 0;
+        const plan = carrier + mvnoTotal;
+        const total = device + plan + vas + penalty + usim;
 
         return {
-            device: deviceCost,
-            carrier: carrierTotal,
-            highPlan: highPlanTotal,
-            lowPlan: lowPlanTotal,
-            highMonths: highPlanMonths,
-            lowMonths: lowPlanMonths,
+            device, extraSubsidy, carrier, carrierMonths,
+            highPlan, highMonths, lowPlan, lowMonths,
             mvno: mvnoTotal,
-            plan: carrierTotal + mvnoTotal,
-            vas: vasTotal,
-            vasMonths: actualVasMonths,
-            combineDiscount: combineDiscountTotal,
-            penalty,
-            usim: usimCost,
-            total,
+            mvnoMonths, plan, vas, vasMonths,
+            combineDiscount: selectHighCombineDiscount * highMonths + selectLowCombineDiscount * lowMonths,
+            repayment, penalty, usim, total,
             monthly: total / safePeriod,
-            carrierMonths: moveMonths,
-            mvnoMonths,
         };
     };
+
+    const stay = calculateSelect(extra);
+    const move = calculateSelect(extra, Math.min(safePeriod, mvnoMoveMonths));
+    const switchingCost = move.penalty + move.usim;
+    const vasSavings = stay.vas - move.vas;
+    const remainingBudget = stay.plan - move.carrier + vasSavings - switchingCost;
+    // Floor to the highest whole-won rate at which the switch does not cost more.
+    const monthlyLimit = move.mvnoMonths > 0 && remainingBudget >= 0
+        ? Math.floor(remainingBudget / move.mvnoMonths) : null;
+
+    // Count actual monthly savings. A later plan change can erase an early gain.
+    let balance = -switchingCost;
+    let paybackMonths: number | null = move.mvnoMonths > 0 && balance === 0 ? 0 : null;
+    for (let month = move.carrierMonths + 1; switchingCost > 0 && month <= safePeriod; month++) {
+        balance += (month <= selectMinMonths ? highMonthly : lowMonthly) - mvnoPlanCost;
+        if (month <= selectVasMonths) balance += selectVasCost;
+        if (balance < 0) paybackMonths = null;
+        else paybackMonths ??= month - move.carrierMonths;
+    }
 
     const calculateSelfMvno = (): CalculationResult => {
         const deviceCost = selfPurchasePrice;
@@ -259,9 +272,9 @@ export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalcul
 
     const methods: MethodResult[] = [
         { ...calculatePublicSubsidy() },
-        { ...calculateSelectContract(0) },
-        { ...calculateSelectContract(selectExtraSubsidy, 6) },
-        { ...calculateSelectMvno(mvnoMoveMonths) },
+        calculateSelect(0),
+        stay,
+        move,
         { ...calculateSelfMvno() },
     ];
 
@@ -290,13 +303,13 @@ export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalcul
     const savings = methods[0].total - bestMethod.total;
     const savingsPercent = methods[0].total > 0 ? (savings / methods[0].total) * 100 : 0;
 
-    let minCost = Infinity;
-    let optimalMonth = 1;
+    let minCost = stay.total;
+    let optimalMonth: number | null = null;
     const timingCosts = [];
-    for (let month = 1; month <= 12; month++) {
-        const result = calculateSelectMvno(month);
+    for (let month = 1; month <= Math.min(safePeriod, 24); month++) {
+        const result = calculateSelect(extra, month);
         timingCosts.push({ month, total: result.total, monthly: result.monthly });
-        if (result.total < minCost) {
+        if (month >= selectMinMonths && result.total < minCost) {
             minCost = result.total;
             optimalMonth = month;
         }
@@ -307,6 +320,14 @@ export function calculatePhoneCosts(inputs: PhoneCalculationInputs): PhoneCalcul
         savings,
         savingsPercent,
         bestIndex: bestMethod.index,
+        breakEven: {
+            stayTotal: stay.total,
+            planSavings: stay.plan - move.plan,
+            vasSavings,
+            netSavings: stay.total - move.total,
+            monthlyLimit,
+            paybackMonths,
+        },
         timing: { costs: timingCosts, optimalMonth, minCost },
     };
 }
