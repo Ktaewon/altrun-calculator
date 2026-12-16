@@ -25,13 +25,13 @@ const fields: Record<Field, FieldInfo> = {
     totalPeriod: { label: "사용 기간 직접 입력", help: "12개월부터 48개월까지 비교할 수 있어요.", ...months, min: 12, max: 48 },
     devicePrice: { label: "단말기 출고가", help: "통신사에서 지원금을 받기 전 기기 가격이에요." },
     selfPurchasePrice: { label: "자급제 구매가", help: "온라인 쇼핑몰이나 제조사에서 기기만 살 때 실제 결제할 금액이에요." },
-    mvnoPlanCost: { label: "알뜰폰 월 요금", help: "자급제로 개통하거나 알뜰폰으로 옮긴 뒤 내는 월 요금이에요." },
+    mvnoPlanCost: { label: "알뜰폰 월 요금", help: "알뜰폰을 쓰는 동안 낼 월평균 요금이에요. 프로모션이 있다면 할인 종료 후의 요금도 포함하세요." },
     usimCost: { label: "유심 · eSIM 비용", help: "알뜰폰으로 옮길 때 유심을 사거나 eSIM을 발급받는 비용이에요. 알뜰런 비용에 한 번만 더해요." },
-    mvnoMoveMonths: { label: "알뜰폰 이동 시점", help: "선택약정 가입 후 알뜰폰으로 옮기기까지의 기간이에요.", ...months, unit: "개월 후" },
+    mvnoMoveMonths: { label: "알뜰폰 이동 시점", help: "선택약정으로 사용한 개월 수예요. 6개월 후 이동하면 7개월째부터 알뜰폰 요금을 내요. 사용 기간이 끝나면 이동 비용은 붙지 않아요.", ...months, unit: "개월 후" },
     publicSubsidy: { label: "공시지원금", help: "통신사에서 기기값을 할인해 주는 금액이에요." },
     publicExtraSubsidy: { label: "추가지원금", help: "공시지원금에 더해 받는 금액이에요. 별도 유지 조건이 있는지 확인하세요." },
     selectDiscountRate: { label: "선택약정 할인율", help: "월 요금에 적용할 할인 비율이에요.", unit: "%", max: 100 },
-    selectExtraSubsidy: { label: "추가지원금", help: "선택약정과 함께 받는 기기값 할인이에요. ‘선택약정 + 추가지원금’에만 반영하고 첫 요금제는 6개월로 계산해요." },
+    selectExtraSubsidy: { label: "추가지원금", help: "약정서에 적힌 기기값 할인이에요. 알뜰런에도 적용하고, 중도 해지하면 반환금을 더해요. 받지 않으면 0원을 입력하세요." },
     publicStoreSubsidy: planFields.StoreSubsidy,
     publicMinMonths: planFields.MinMonths,
     publicPlanCost: planFields.PlanCost,
@@ -56,7 +56,7 @@ export function QuoteField({ name }: { name: Field }) {
     const { label, help, unit = "원", min = 0, max = 99999999 } = fields[name];
     const outOfRange = draft !== null && (Number(draft) < min || Number(draft) > max);
     const capped = quote[name] > inputs[name];
-    const basis = name.endsWith("Months") ? "사용 기간" : "할인 후 요금";
+    const basis = name.endsWith("Months") ? "사용 기간" : name.endsWith("Subsidy") ? "남은 기기값" : "할인 후 요금";
 
     return (
         <div className="field">
@@ -163,7 +163,7 @@ export function PlanFields({ plan }: { plan: "public" | "select" }) {
                 <QuoteField name={`${plan}HighCombineDiscount`} />
                 <QuoteField name={`${plan}LowCombineDiscount`} />
             </div>
-            {plan === "select" && <p className="hint">추가지원금을 받는 경우에는 첫 요금제를 6개월 유지하는 조건으로 계산해요.</p>}
+            {plan === "select" && <p className="hint">알뜰런에도 같은 추가지원금과 유지 기간을 적용해요. 판매점 지원금은 별도로 입력하세요.</p>}
         </>
     );
 }

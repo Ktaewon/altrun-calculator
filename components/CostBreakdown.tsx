@@ -21,7 +21,8 @@ export default function CostBreakdown({ index, method, onClose }: {
     const dialog = useRef<HTMLDialogElement>(null);
     const self = index === 4;
     const isPublic = index === 0;
-    const extra = isPublic ? inputs.publicExtraSubsidy : index === 2 ? inputs.selectExtraSubsidy : 0;
+    const extra = isPublic ? inputs.publicExtraSubsidy : method.extraSubsidy ?? 0;
+    const repayment = method.repayment;
 
     useEffect(() => {
         const trigger = document.activeElement;
@@ -67,13 +68,19 @@ export default function CostBreakdown({ index, method, onClose }: {
                     {!self && (
                         <dl>
                             <Amount label={`부가서비스 · ${method.vasMonths}개월`} value={method.vas} />
-                            {index === 3 && <>
-                                <Amount label="예상 할인반환금" value={method.penalty} />
-                                <Amount label="유심 · eSIM" value={method.usim} />
-                            </>}
+                            {repayment && <Amount label="유심 · eSIM" value={method.usim} />}
                         </dl>
                     )}
-                    {index === 3 && <p className="hint">할인반환금은 이동 전까지 받은 선택약정 할인액의 합으로 추정해요. 실제 반환 조건은 통신사에서 확인하세요.</p>}
+                    {repayment && <>
+                        <dl>
+                            <Amount label="선택약정 할인반환금" value={repayment.discount} />
+                            <Amount label="추가지원금 반환금" value={repayment.subsidy} />
+                            <Amount label="예상 위약금 합계" value={method.penalty} strong />
+                        </dl>
+                        <p className="hint">KT 24개월 약정에서 {repayment.days}일 사용한 것으로 추정했어요.
+                            {extra > 0 && ` 추가지원금 중 ${formatNumber(extra - repayment.subsidy)}원이 실제 혜택으로 남아요.`}
+                            {" "}판매점 지원금 반환은 제외했어요.</p>
+                    </>}
                 </div>
                 <dl className="breakdown-total">
                     <Amount label={`${inputs.totalPeriod}개월 총비용`} value={method.total} strong />

@@ -21,6 +21,8 @@ function applyLimits(quote: PhoneCalculationInputs) {
     for (const duration of ["publicMinMonths", "publicVasMonths", "selectMinMonths", "selectVasMonths", "mvnoMoveMonths"] as const) {
         inputs[duration] = Math.min(inputs[duration], inputs.totalPeriod);
     }
+    inputs.selectStoreSubsidy = Math.min(inputs.selectStoreSubsidy, inputs.devicePrice);
+    inputs.selectExtraSubsidy = Math.min(inputs.selectExtraSubsidy, inputs.devicePrice - inputs.selectStoreSubsidy);
     for (const plan of ["public", "select"] as const) {
         const rate = plan === "select" ? 100 - inputs.selectDiscountRate : 100;
         const high = Math.floor(inputs[`${plan}PlanCost`] * rate / 100);

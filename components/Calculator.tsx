@@ -53,9 +53,9 @@ function Conditions() {
         {
             title: "알뜰런", Icon: ArrowLeftRight,
             help: "선택약정으로 개통한 뒤 알뜰폰으로 옮기는 방식이에요. 이동 시점에 따라 할인반환금과 남은 통신 요금이 달라져요.",
-            summary: `${inputs.mvnoMoveMonths}개월 후 이동`,
+            summary: inputs.mvnoMoveMonths >= inputs.totalPeriod ? "기간 내 이동 없음" : `${inputs.mvnoMoveMonths}개월 후 이동`,
             content: <>
-                <p className="hint">선택약정으로 개통한 뒤 알뜰폰으로 옮기는 경우예요. 이동 전까지의 요금은 위 선택약정 조건을 따릅니다.</p>
+                <p className="hint">위 선택약정 조건으로 개통하고 알뜰폰으로 옮길 때 내는 위약금을 KT 24개월 약정 기준으로 추정해요.</p>
                 <QuoteField name="mvnoMoveMonths" />
             </>,
         },

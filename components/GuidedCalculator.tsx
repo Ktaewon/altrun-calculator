@@ -162,7 +162,7 @@ function Review({ onEdit }: { onEdit: (index: number) => void }) {
         `출고가 ${formatNumber(inputs.devicePrice)}원 · 자급제 ${formatNumber(inputs.selfPurchasePrice)}원`,
         `${inputs.totalPeriod}개월 · 알뜰폰 월 ${formatNumber(inputs.mvnoPlanCost)}원`,
         `${formatNumber(inputs.publicSubsidy)}원 · ${inputs.publicMinMonths}개월 유지`,
-        `${inputs.selectDiscountRate}% 할인 · ${inputs.mvnoMoveMonths}개월 후 알뜰폰 이동`,
+        `${inputs.selectDiscountRate}% 할인 · 추가지원금 ${formatNumber(inputs.selectExtraSubsidy)}원 · ${inputs.mvnoMoveMonths >= inputs.totalPeriod ? "기간 내 이동 없음" : inputs.mvnoMoveMonths + "개월 후 이동"}`,
     ];
     return (
         <div className="review">

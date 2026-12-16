@@ -20,10 +20,21 @@ export function CopyResults({ result }: ResultsProps) {
     async function copy() {
         const rows = sortedMethods(result).map(({ index, total, monthly }) =>
             `${methodNames[index]}  ${formatNumber(total)}원 (월평균 ${formatNumber(monthly)}원)`);
+        const move = result.methods[3];
+        const { netSavings, monthlyLimit, paybackMonths } = result.breakEven;
+        const switchSummary = move.repayment ? [
+            `알뜰런 · ${move.carrierMonths}개월 후 이동 · KT 24개월 약정 기준`,
+            `선택약정 할인반환금 ${formatNumber(move.repayment.discount)}원 / 추가지원금 반환금 ${formatNumber(move.repayment.subsidy)}원`,
+            `통신사 유지 대비 절감액 ${formatNumber(netSavings)}원`,
+            monthlyLimit === null ? "월 0원이어도 손해" : `손해 없는 알뜰폰 월 요금 ${formatNumber(monthlyLimit)}원 이하`,
+            paybackMonths === null ? "기간 내 이동 비용 회수 불가" : paybackMonths === 0 ? "이동 비용 없음" : `이동 후 ${paybackMonths}개월 만에 비용 회수`,
+        ] : ["사용 기간 내 알뜰폰 이동 없음"];
         const report = [
             `${model.trim() || "휴대폰"} 구매 비용 비교 · ${inputs.totalPeriod}개월`,
             `출고가 ${formatNumber(inputs.devicePrice)}원 / 자급제 ${formatNumber(inputs.selfPurchasePrice)}원`,
             ...rows,
+            "",
+            ...switchSummary,
         ].join("\n");
         try {
             await navigator.clipboard.writeText(report);

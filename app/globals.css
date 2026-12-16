@@ -482,28 +482,44 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
 .breakdown-total .subtotal { font-size: 19px; color: var(--accent); }
 .breakdown-total .subtotal dd { font-weight: 740; }
 
-.timing { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; align-items: center; margin-top: 24px; }
-.timing-info p { margin-top: 10px; max-width: 360px; color: var(--muted); font-size: 15px; }
-.timing-info .timing-current { margin-top: 21px; color: var(--body); }
-.timing-current strong { color: var(--accent); font-size: 18px; margin-left: 5px; }
-.timing-chart { display: flex; align-items: end; }
+.timing { display: grid; grid-template-columns: minmax(300px, .8fr) minmax(0, 1.3fr); gap: 20px 48px; align-items: center; margin-top: 24px; }
+.switch-outcome { margin-top: 16px; color: var(--body); font-size: 15px; }
+.switch-outcome strong { display: block; color: var(--accent); font-size: 24px; letter-spacing: -.04em; }
+.switch-outcome .loss { color: var(--danger); }
+.switch-metrics, .switch-details { font-size: 15px; color: var(--body); }
+.switch-metrics { margin-top: 12px; }
+.switch-metrics .amount { align-items: center; padding-block: 2px; }
+.switch-metrics dt { display: flex; align-items: center; gap: 2px; }
+.switch-metrics dd { color: var(--ink); }
+.timing-heading { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px; }
+.timing-heading span { font-size: 14px; color: var(--muted); }
+.timing-heading strong { color: var(--ink); font-size: 17px; }
+.timing-chart { --chart-height: 80px; display: flex; align-items: end; flex-wrap: wrap; }
 .timing-chart button {
-    flex: 1;
+    flex: 1 0 4.16%;
     display: grid;
     align-content: end;
     justify-items: center;
-    height: 119px;
+    height: 116px;
     gap: 7px;
-    font-size: 13px;
+    font-size: 12px;
     color: var(--muted);
 }
-.timing-chart button span { width: 63%; max-width: 28px; border-radius: 5px 5px 0 0; background: var(--edge); }
+.timing-chart button span { width: 72%; min-height: 2px; max-width: 28px; border-radius: 4px 4px 0 0; background: var(--edge); }
 .timing-chart button:hover span { background: var(--icon); }
 .timing-chart [aria-pressed=true] { color: var(--accent); font-weight: 750; }
 .timing-chart button[aria-pressed=true] span { background: var(--device); }
 .timing-caption, .disclaimer { display: flex; gap: 12px; color: var(--muted); align-items: baseline; }
 .timing-caption { margin-top: 12px; justify-content: space-between; font-size: 13px; }
 .timing-caption strong { margin-left: 4px; color: var(--body); }
+.timing-caption > span:last-child { flex-shrink: 0; }
+.switch-explanation { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 12px; margin-bottom: -8px; }
+.switch-explanation .error { margin: 0 0 8px; }
+.switch-explanation summary { display: flex; align-items: center; justify-content: space-between; min-height: 38px; font-weight: 620; font-size: 15px; }
+.switch-explanation summary span span { margin-left: 10px; font-size: 14px; color: var(--muted); font-weight: 480; }
+.switch-explanation summary:hover { color: var(--accent); }
+.switch-details { display: grid; grid-template-columns: .8fr 1.3fr; gap: 48px; padding: 12px 0; }
+.switch-details dl:last-child .amount:last-child { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 6px; font-weight: 680; color: var(--ink); }
 .disclaimer { font-size: 14px; align-items: flex-start; margin: 20px 4px 36px; }
 .disclaimer svg { margin-top: 2px; }
 .disclaimer a { margin-left: auto; color: var(--body); gap: 3px; }
@@ -553,6 +569,10 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
 .coupang-fallback-banner small { color: var(--muted); font-size: 13px; }
 
 /* Responsive layout */
+@media (max-width: 1150px) {
+    .timing-chart { --chart-height: 56px; }
+    .timing-chart button { flex: 0 0 calc(100% / 12); height: 88px; }
+}
 @media (max-width: 1080px) {
     :root { --pad: 22px; }
     .shell, .reading-shell, .site-footer { width: min(100% - 48px, 1120px); }
@@ -563,7 +583,7 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
     .period-options { gap: 6px; }
     .field-grid { column-gap: 12px; }
     .field-box { padding-inline: 11px; }
-    .timing { gap: 24px; }
+    .timing, .switch-details { gap: 24px; }
 }
 @media (max-width: 900px) {
     .shell, .site-footer { max-width: 690px; }
@@ -571,9 +591,8 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
     .navbar nav { gap: 20px; }
     .navbar nav a { font-size: 15px; }
     .page-heading { margin: 28px 0 22px; }
-    .workspace, .timing { grid-template-columns: minmax(0, 1fr); }
-    .timing-info p { max-width: none; }
-    .timing-info .timing-current { margin-top: 10px; }
+    .workspace, .timing, .switch-details { grid-template-columns: minmax(0, 1fr); }
+    .switch-details { gap: 12px; }
     .disclaimer { flex-wrap: wrap; gap: 8px; }
     .disclaimer p { width: calc(100% - 26px); }
     .quote-actions {
@@ -666,11 +685,19 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
     .method-list button { font-size: 14px; gap: 9px 6px; grid-template-columns: 20px 1fr auto 15px; }
     .method-list strong { font-size: 15px; }
     .method-list svg { width: 16px; }
-    .timing { gap: 10px; margin-top: 16px; }
+    .timing { gap: 18px; margin-top: 16px; }
+    .timing-selection { border-top: 1px solid var(--line); padding-top: 16px; }
+    .switch-outcome { margin-top: 12px; }
+    .switch-outcome strong { font-size: 21px; }
+    .switch-metrics, .switch-details { font-size: 14px; }
     .timing-caption { font-size: 12px; }
+    .timing-caption strong { display: block; margin-left: 0; }
     .site-footer { flex-direction: column-reverse; align-items: flex-start; margin-top: 34px; gap: 10px; font-size: 13px; }
 }
 @media (max-width: 410px) {
+    .timing-chart { --chart-height: 42px; }
+    .timing-chart button { flex-basis: 12.5%; height: 72px; }
+    .timing-chart:not(:has(button:nth-child(13))) button { flex-basis: calc(100% / 6); }
     .field-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .field-grid .field { display: grid; grid-template-columns: minmax(0, 1fr) 53%; align-items: center; }
     .field-grid .field-label { margin-bottom: 0; }
@@ -693,6 +720,8 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
     .plan-heading > button svg { display: none; }
     h2 { font-size: 17px; }
     .segmented button { width: 46px; }
+    .switch-explanation summary span span { display: block; margin-left: 0; }
+    .switch-metrics { font-size: 13px; }
 }
 
 /* Guided calculator */
@@ -766,6 +795,7 @@ dialog::backdrop { background: rgb(9 18 37 / 50%); }
 /* Guide and privacy */
 .guide .panel { margin-bottom: 22px; padding: clamp(22px, 4vw, 36px); }
 .guide h2 { margin-bottom: 12px; }
+#repayment p { margin-bottom: 12px; }
 .guide li { display: flex; align-items: flex-start; gap: 12px; padding-block: 12px; }
 .guide .rank { flex-shrink: 0; background: var(--tint); color: var(--accent); }
 .guide li p { margin-top: 5px; }
